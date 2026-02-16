@@ -1,0 +1,85 @@
+-- ==============================================
+-- DATABASE: DistrictNewsDB
+-- DESCRIPTION: District News Management System
+-- AUTHOR: Maneesh Kumar
+-- ==============================================
+
+-- Step 1: Create Database
+CREATE DATABASE DistrictNewsDB;
+GO
+
+USE DistrictNewsDB;
+GO
+
+-- Step 2: Create Users Table
+CREATE TABLE Users (
+    UserID INT IDENTITY(1,1) PRIMARY KEY,
+    FullName NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(100) UNIQUE NOT NULL,
+    Password NVARCHAR(255) NOT NULL,
+    Role NVARCHAR(20) CHECK (Role IN ('Admin', 'Reporter', 'User')) NOT NULL,
+    CreatedDate DATETIME DEFAULT GETDATE()
+);
+GO
+
+-- Step 3: Create Districts Table
+CREATE TABLE Districts (
+    DistrictID INT IDENTITY(1,1) PRIMARY KEY,
+    DistrictName NVARCHAR(100) UNIQUE NOT NULL
+);
+GO
+
+-- Step 4: Create Categories Table
+CREATE TABLE Categories (
+    CategoryID INT IDENTITY(1,1) PRIMARY KEY,
+    CategoryName NVARCHAR(100) UNIQUE NOT NULL
+);
+GO
+
+-- Step 5: Create News Table
+CREATE TABLE News (
+    NewsID INT IDENTITY(1,1) PRIMARY KEY,
+    Title NVARCHAR(200) NOT NULL,
+    Description NVARCHAR(MAX) NOT NULL,
+    CategoryID INT NOT NULL FOREIGN KEY REFERENCES Categories(CategoryID),
+    DistrictID INT NOT NULL FOREIGN KEY REFERENCES Districts(DistrictID),
+    ReporterID INT NOT NULL FOREIGN KEY REFERENCES Users(UserID),
+    DatePosted DATETIME DEFAULT GETDATE(),
+    ImagePath NVARCHAR(255) NULL,
+    Status NVARCHAR(20) CHECK (Status IN ('Pending', 'Approved', 'Published')) DEFAULT 'Pending'
+);
+GO
+
+-- Step 6: Create Comments Table
+CREATE TABLE Comments (
+    CommentID INT IDENTITY(1,1) PRIMARY KEY,
+    NewsID INT NOT NULL FOREIGN KEY REFERENCES News(NewsID),
+    UserID INT NOT NULL FOREIGN KEY REFERENCES Users(UserID),
+    CommentText NVARCHAR(MAX) NOT NULL,
+    CommentDate DATETIME DEFAULT GETDATE()
+);
+GO
+
+-- Step 7: Create BreakingNews Table
+CREATE TABLE BreakingNews (
+    BreakingID INT IDENTITY(1,1) PRIMARY KEY,
+    NewsID INT NOT NULL FOREIGN KEY REFERENCES News(NewsID),
+    StartDate DATETIME DEFAULT GETDATE(),
+    EndDate DATETIME NULL,
+    Priority INT DEFAULT 1,
+    IsActive BIT DEFAULT 1
+);
+GO
+
+-- Step 8: Insert Default Data (Optional)
+INSERT INTO Categories (CategoryName) VALUES
+('Politics'), ('Sports'), ('Technology'), ('Education'), ('Crime');
+
+INSERT INTO Districts (DistrictName) VALUES
+('Lucknow'), ('Kanpur'), ('Varanasi'), ('Agra'), ('Prayagraj');
+
+INSERT INTO Users (FullName, Email, Password, Role)
+VALUES 
+('Admin User', 'admin@news.com', 'admin123', 'Admin'),
+('Reporter One', 'reporter@news.com', 'reporter123', 'Reporter');
+GO
